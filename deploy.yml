@@ -1,0 +1,14 @@
+---
+- name: URL-Shortener Deploy
+  hosts: all
+  become: yes
+
+  roles:
+    - geerlingguy.docker
+    
+  tasks:
+    - name: install docker
+
+    - name: clone git repo
+
+    - name: build and run app
