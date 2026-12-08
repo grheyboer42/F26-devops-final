@@ -7,10 +7,12 @@
     - geerlingguy.docker
 
   tasks:
-    - name: install git and ensure docker is running
-      yum:
+    - name: install git
+      ansible.builtin.apt:
         name: git
         state: present
+
+    - name: ensure docker is running
       ansible.builtin.systemd_service:
         name: docker
         state: started
@@ -19,15 +21,16 @@
     - name: clone git repo
       ansible.builtin.git:
         repo: "https://github.com/grheyboer42/F26-devops-final.git"
-        dest: /app
-        version: main
+        dest: ~/home/repo
 
-    - name: build and run app
+    - name: build app
       community.docker.docker_image_build:
         name: url-shortener
         path: /app
         dockerfile: Dockerfile
         rebuild: "always"
+
+    - name: run app
       community.docker.docker_container:
         name: url-shortener
         image: url-shortener
