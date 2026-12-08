@@ -5,10 +5,33 @@
 
   roles:
     - geerlingguy.docker
-    
+
   tasks:
-    - name: install docker
+    - name: install git and ensure docker is running
+      yum:
+        name: git
+        state: present
+      ansible.builtin.systemd_service:
+        name: docker
+        state: started
+        enabled: true
 
     - name: clone git repo
+      ansible.builtin.git:
+        repo: "https://github.com/grheyboer42/F26-devops-final.git"
+        dest: /app
+        version: main
 
     - name: build and run app
+      community.docker.docker_image_build:
+        name: url-shortener
+        path: /app
+        dockerfile: Dockerfile
+        rebuild: "always"
+      community.docker.docker_container:
+        name: url-shortener
+        image: url-shortener
+        state: started
+        restart_policy: unless-stopped
+        ports:
+          - "3000:3000"
